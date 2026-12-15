@@ -64,6 +64,15 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px}
 .an{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;background:light-dark(#fff,#0f1626);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .an .ac{direction:ltr;text-align:left;white-space:pre;overflow-x:auto;font:14px/1.5 Consolas,monospace;color:#000;background:#fff;border-radius:6px;padding:2px 6px}
 @media (max-width:560px){.an{grid-template-columns:1fr;gap:4px}}
+.tourb{margin-top:4px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55)}
+.tour-ov{position:fixed;inset:0;z-index:1000}
+.tour-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,12,28,.66);outline:3px solid #ffd27a;transition:left .3s,top .3s,width .3s,height .3s;pointer-events:none;z-index:1000}
+.tour-tip{position:fixed;z-index:1001;width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:light-dark(#fff,#1d2233);color:var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:left .3s,top .3s}
+.tour-tip .tt-h{margin:0 0 6px;font-weight:700;font-size:18px}
+.tour-tip p{margin:0 0 4px}
+.tour-tip .tt-a{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tour-tip .tt-n{font-size:14px;color:var(--mut);margin-inline-end:auto}
+.tour-tip .tt-skip{all:unset;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline}
 .note{margin:-6px 0 14px;padding:8px 14px;border-radius:10px;background:var(--nearbg);color:var(--near);font-size:15px}
 .recap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:18px}
 .recap summary{cursor:pointer;font-weight:500;padding-block:10px;min-height:24px}
@@ -144,6 +153,7 @@ footer{border-top:1px solid var(--line);padding-block:16px 28px;font-size:14px;c
       <h1>חדר חזרה: SQL על המצעד</h1>
       <p class="sub">חוזרים לכושר: שיעורים <span dir="ltr" class="nw">1-5</span> על הטבלה <code>songs</code>. כותבים שאילתה אמיתית, לוחצים הרצה, והדף בודק לבד.</p>
       <p class="tot" id="tot"></p>
+      <button class="btn tourb" id="tourb" type="button">סיור בעמוד</button>
     </div>
     <div class="eq" id="eq" aria-label="התקדמות לפי שיעור"></div>
   </div>
@@ -374,6 +384,7 @@ async function boot(){
     db=d;
   }catch(e){bootErr=String(e&&e.message||e)}
   route();
+  if(!store.get('toured',false))setTimeout(startTour,700);
 }
 const COLS=new Set(D.columns.map(c=>c[0].toLowerCase()));
 const maskStr=s=>s.replace(/'(?:[^']|'')*'?/g,m=>"'"+'x'.repeat(Math.max(0,m.length-2))+(m.length>1?"'":''));
@@ -747,6 +758,61 @@ document.addEventListener('keydown',e=>{
   if(e.target.id!=='ed')return;
   if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))||e.key==='F5'){e.preventDefault();doRun()}
 });
+const TOUR=[
+ {t:null,h:'ברוכים הבאים לחדר החזרה! 👋',b:'כאן כותבים SQL אמיתי על טבלת השירים, ישר בדפדפן, והעמוד בודק לבד אם צדקתם. סיור קצר, פחות מדקה.'},
+ {t:'#tabs',h:'הלשוניות',b:'לכל שיעור יש לשונית משלו. ב"מיקס" יש שאלות מכל השיעורים, וב"מגרש משחקים" כותבים כל שאילתה שרוצים, בלי בדיקה.'},
+ {t:'#eq',h:'ההתקדמות שלכם',b:'כאן רואים כמה שאלות פתרתם בכל שיעור. ההתקדמות נשמרת בדפדפן הזה.'},
+ {t:'.steps',h:'השאלות של השיעור',b:'כל עיגול הוא שאלה. עיגול ירוק הוא שאלה שכבר פתרתם. אפשר לקפוץ לכל שאלה.'},
+ {t:'.recap',h:'תזכורת קצרה',b:'לחיצה פותחת סיכום קצר של החומר, עם דוגמה.'},
+ {t:'.learn',h:'כרטיס הסבר',b:'לפני רעיון חדש יש כרטיס כחול: קוראים אותו, מריצים את הדוגמה, ורק אז פותרים.'},
+ {t:'.qt',h:'השאלה',b:'קוראים את השאלה. מתחתיה כתוב כמה שורות צריכות לצאת, כדי שתוכלו לבדוק את עצמכם.'},
+ {t:'#ed',h:'העורך',b:'כאן כותבים את השאילתה, בדיוק כמו ב-SSMS. הכפתורים שמתחת לעורך מוסיפים מילים נפוצות בלחיצה.'},
+ {t:'#run',h:'הרצה ובדיקה',b:'לוחצים כאן, או <span dir="ltr" class="nw">Ctrl+Enter</span>. רואים את התוצאה, ואם צדקתם השאלה נצבעת בירוק.'},
+ {t:'.acts',h:'נתקעים?',b:'קודם רמז. אחר כך "התוצאה הצפויה", כדי להשוות לתוצאה שלכם. אחרי ניסיון אחד מופיע גם כפתור הפתרון.'},
+ {t:'#schema',h:'הטבלה',b:'כל העמודות של הטבלה <code>songs</code>, עם הסבר קצר. לחיצה על שם עמודה מכניסה אותו לעורך.'},
+ {t:null,h:'זהו, מתחילים! 🚀',b:'אפשר להפעיל את הסיור שוב מהכפתור "סיור בעמוד" שבראש העמוד.'}];
+let tourEls=null;
+function startTour(){
+  if(tourEls)return;
+  const steps=TOUR.filter(s=>!s.t||document.querySelector(s.t));
+  const ov=document.createElement('div');ov.className='tour-ov';
+  const hole=document.createElement('div');hole.className='tour-hole';
+  const tip=document.createElement('div');tip.className='tour-tip';tip.setAttribute('role','dialog');tip.setAttribute('aria-live','polite');
+  document.body.append(ov,hole,tip);
+  let i=0;
+  const place=()=>{
+    const s=steps[i],el=s.t&&document.querySelector(s.t),vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
+    if(!el){Object.assign(hole.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});
+      Object.assign(tip.style,{left:(vw-tw)/2+'px',top:Math.max(12,(vh-th)/2)+'px'});return}
+    const r=el.getBoundingClientRect(),p=6,top=Math.max(6,r.top-p),bot=Math.min(vh-6,r.bottom+p);
+    Object.assign(hole.style,{left:Math.max(6,r.left-p)+'px',top:top+'px',width:Math.min(vw-12,r.width+2*p)+'px',height:Math.max(0,bot-top)+'px'});
+    let y=bot+12<vh-th-8?bot+12:(top-th-12>8?top-th-12:vh-th-12);
+    const x=Math.min(vw-tw-12,Math.max(12,r.left+r.width/2-tw/2));
+    Object.assign(tip.style,{left:x+'px',top:y+'px'});
+  };
+  const show=()=>{
+    const s=steps[i],last=i===steps.length-1;
+    tip.innerHTML=`<p class="tt-h">${s.h}</p><p>${s.b}</p><div class="tt-a"><span class="tt-n"><span dir="ltr">${i+1}/${steps.length}</span></span>`+
+      (i?`<button class="btn" type="button" data-t="prev">הקודם</button>`:'')+
+      `<button class="btn pri" type="button" data-t="next">${last?'יאללה, מתחילים':'הבא'}</button>`+
+      (last?'':`<button class="tt-skip" type="button" data-t="end">דלגו על הסיור</button>`)+`</div>`;
+    const el=s.t&&document.querySelector(s.t);
+    if(el){const r=el.getBoundingClientRect();el.scrollIntoView({block:r.height>innerHeight*.55?'start':'center',inline:'nearest'})}
+    requestAnimationFrame(place);
+    const nb=tip.querySelector('[data-t=next]');if(nb)nb.focus({preventScroll:true});
+  };
+  const end=()=>{store.set('toured',true);ov.remove();hole.remove();tip.remove();tourEls=null;
+    removeEventListener('resize',place);removeEventListener('scroll',place,true);removeEventListener('keydown',key);window.scrollTo({top:0})};
+  const key=e=>{if(e.key==='Escape')end()};
+  tip.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+    if(b.dataset.t==='end')return end();
+    if(b.dataset.t==='prev'){i--;show();return}
+    if(i===steps.length-1)return end();i++;show()};
+  addEventListener('resize',place);addEventListener('scroll',place,true);addEventListener('keydown',key);
+  tourEls={ov,hole,tip};
+  show();
+}
+$('#tourb').onclick=()=>{if(!db)return;if(S.cur==='play')location.hash='l1';setTimeout(startTour,150)};
 window.addEventListener('hashchange',route);
 route();
 boot();
