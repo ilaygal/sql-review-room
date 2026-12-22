@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQLAB - מעבדת SQL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232346d8%22/%3E%3Cg transform=%22translate(13 17)%22%3E%3Cdefs%3E%3CclipPath id=%22t%22%3E%3Cpath transform=%22rotate(24 36 40)%22 d=%22M26 10V62a10 10 0 0 0 20 0V10z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url(%23t)%22%3E%3Cpath fill=%22%23ffd23f%22 d=%22M0 38H72V80H0z%22/%3E%3Cg fill=%22%232346d8%22%3E%3Ccircle cx=%2235%22 cy=%2247%22 r=%223%22/%3E%3Ccircle cx=%2227%22 cy=%2255%22 r=%222.2%22/%3E%3Ccircle cx=%2228%22 cy=%2265%22 r=%222.8%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22rotate(24 36 40)%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M26 10V62a10 10 0 0 0 20 0V10M19 9H53%22/%3E%3C/g%3E%3Cg fill=%22%23ffd23f%22%3E%3Ccircle cx=%2254%22 cy=%22-1%22 r=%224%22/%3E%3Ccircle cx=%2264%22 cy=%22-8%22 r=%222.8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="SQLAB, מעבדת SQL בעברית: תרגול של שיעורים 1-6 על טבלאות של שירים וזמרים ממצעד מוזיקה. התלמידים כותבים שאילתה, מריצים אותה בדפדפן ומקבלים בדיקה אוטומטית, רמז ופתרון. יש תזכורת קצרה לכל שיעור, שאלות בחירה ומגרש משחקים חופשי. נראה כמו חוברת תרגול אינטראקטיבית עם עורך קוד ופס התקדמות בצורת אקולייזר.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,10 +34,9 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:7
 .logo span+span{margin-inline-start:-1px}
 .logo .ls,.logo .ll{border-top-color:#fff}
 .logo .lb,.logo .ll{border-bottom-color:var(--lab)}
-.logo .lb,.eqn .lb{color:var(--lab)}
+.logo .lb{color:var(--lab)}
+.logo .tube{height:1.5em;align-self:center;margin-inline-start:.12em;margin-block:-.12em}
 .logo .ll{background:linear-gradient(90deg,#fff 0 47%,var(--lab) 47%) text;color:transparent}
-.eqn{margin:0 0 8px;font-size:clamp(18px,2.4vw,22px);font-weight:500}
-.eqn bdi{font-weight:700;letter-spacing:.02em}
 .sub{margin:0;max-width:62ch;opacity:.93}
 .tot{margin:10px 0 0;font-weight:500}
 .eq{display:flex;gap:12px;align-items:flex-end;height:130px}
@@ -168,8 +168,7 @@ footer{border-top:1px solid var(--line);padding-block:16px 28px;font-size:14px;c
 <header>
   <div class="wrap head">
     <div>
-      <h1><span class="logo" role="img" aria-label="SQLAB"><span class="ls">S</span><span class="ls">Q</span><span class="ll">L</span><span class="lb">A</span><span class="lb">B</span></span></h1>
-      <p class="eqn"><bdi dir="ltr">SQL + <span class="lb">LAB</span></bdi> = מעבדת SQL</p>
+      <h1><span class="logo" role="img" aria-label="SQLAB"><span class="ls">S</span><span class="ls">Q</span><span class="ll">L</span><span class="lb">A</span><span class="lb">B</span><svg class="tube" viewBox="4 -12 66 90" aria-hidden="true"><defs><clipPath id="tubeclip"><path transform="rotate(24 36 40)" d="M26 10V62a10 10 0 0 0 20 0V10z"/></clipPath></defs><g clip-path="url(#tubeclip)"><path fill="var(--lab)" d="M0 38H72V80H0z"/><g fill="var(--band)"><circle cx="35" cy="47" r="3"/><circle cx="27" cy="55" r="2.2"/><circle cx="28" cy="65" r="2.8"/></g></g><g transform="rotate(24 36 40)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M26 10V62a10 10 0 0 0 20 0V10M19 9H53"/></g><g fill="var(--lab)"><circle cx="54" cy="-1" r="4"/><circle cx="64" cy="-8" r="2.8"/></g></svg></span></h1>
       <p class="sub">שיעורים <span dir="ltr" class="nw">1-6</span> על מצעד השירים. כותבים שאילתה אמיתית, לוחצים הרצה, והדף בודק לבד.</p>
       <p class="tot" id="tot"></p>
       <button class="btn tourb" id="tourb" type="button">סיור בעמוד</button>
@@ -869,7 +868,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))||e.key==='F5'){e.preventDefault();doRun()}
 });
 const TOUR=[
- {t:null,h:'ברוכים הבאים ל-SQLAB! 👋',b:'השם מחבר שתי מילים: SQL ו-LAB, מעבדה. כאן כותבים SQL אמיתי על מצעד השירים, ישר בדפדפן, והעמוד בודק לבד אם צדקתם. סיור קצר, פחות מדקה.'},
+ {t:null,h:'ברוכים הבאים ל-SQLAB! 👋',b:'כאן כותבים SQL אמיתי על מצעד השירים, ישר בדפדפן, והעמוד בודק לבד אם צדקתם. סיור קצר, פחות מדקה.'},
  {t:'#tabs',h:'הלשוניות',b:'לכל שיעור יש לשונית משלו. ב"מיקס" יש שאלות מכל השיעורים, וב"מגרש משחקים" כותבים כל שאילתה שרוצים, בלי בדיקה.'},
  {t:'#eq',h:'ההתקדמות שלכם',b:'כאן רואים כמה שאלות פתרתם בכל שיעור. ההתקדמות נשמרת בדפדפן הזה.'},
  {t:'.steps',h:'השאלות של השיעור',b:'כל עיגול הוא שאלה. עיגול ירוק הוא שאלה שכבר פתרתם. אפשר לקפוץ לכל שאלה.'},
