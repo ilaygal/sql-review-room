@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>חדר חזרה SQL</title>
-<meta name="claude:search" content="חדר חזרה בעברית לתרגול SQL של שיעורים 1-6 על טבלאות של שירים וזמרים ממצעד מוזיקה. התלמידים כותבים שאילתה, מריצים אותה בדפדפן ומקבלים בדיקה אוטומטית, רמז ופתרון. יש תזכורת קצרה לכל שיעור, שאלות בחירה ומגרש משחקים חופשי. נראה כמו חוברת תרגול אינטראקטיבית עם עורך קוד ופס התקדמות בצורת אקולייזר.">
+<title>SQLAB - מעבדת SQL</title>
+<meta name="claude:search" content="SQLAB, מעבדת SQL בעברית: תרגול של שיעורים 1-6 על טבלאות של שירים וזמרים ממצעד מוזיקה. התלמידים כותבים שאילתה, מריצים אותה בדפדפן ומקבלים בדיקה אוטומטית, רמז ופתרון. יש תזכורת קצרה לכל שיעור, שאלות בחירה ומגרש משחקים חופשי. נראה כמו חוברת תרגול אינטראקטיבית עם עורך קוד ופס התקדמות בצורת אקולייזר.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#111318);--ink:light-dark(#17181c,#eceef3);--mut:light-dark(#545a6a,#a6abb9);
 --card:light-dark(#f2f4fa,#1a1d26);--line:light-dark(#d6dbe8,#2e3242);
---band:light-dark(#2346d8,#1a2c8c);--pink:#ff3d7f;
+--band:light-dark(#2346d8,#1a2c8c);--pink:#ff3d7f;--lab:#ffd23f;
 --ok:light-dark(#117542,#4fcb8c);--okbg:light-dark(#e5f5ec,#12301f);
 --bad:light-dark(#b42318,#ff8f85);--badbg:light-dark(#fdecea,#3a1715);
 --near:light-dark(#7a5200,#ffd27a);--nearbg:light-dark(#fff4d6,#33290d)}
@@ -28,6 +28,15 @@ header{background:var(--band);color:#fff}
 header code{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;padding-block:30px 16px}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700}
+.logo{direction:ltr;unicode-bidi:isolate;display:inline-flex;font-size:clamp(46px,7vw,68px);line-height:1;letter-spacing:.02em}
+.logo span{padding:.1em .015em .08em;border-block:4px solid transparent}
+.logo span+span{margin-inline-start:-1px}
+.logo .ls,.logo .ll{border-top-color:#fff}
+.logo .lb,.logo .ll{border-bottom-color:var(--lab)}
+.logo .lb,.eqn .lb{color:var(--lab)}
+.logo .ll{background:linear-gradient(90deg,#fff 0 47%,var(--lab) 47%) text;color:transparent}
+.eqn{margin:0 0 8px;font-size:clamp(18px,2.4vw,22px);font-weight:500}
+.eqn bdi{font-weight:700;letter-spacing:.02em}
 .sub{margin:0;max-width:62ch;opacity:.93}
 .tot{margin:10px 0 0;font-weight:500}
 .eq{display:flex;gap:12px;align-items:flex-end;height:130px}
@@ -159,8 +168,9 @@ footer{border-top:1px solid var(--line);padding-block:16px 28px;font-size:14px;c
 <header>
   <div class="wrap head">
     <div>
-      <h1>חדר חזרה: SQL על המצעד</h1>
-      <p class="sub">חוזרים לכושר: שיעורים <span dir="ltr" class="nw">1-6</span> על מצעד השירים. כותבים שאילתה אמיתית, לוחצים הרצה, והדף בודק לבד.</p>
+      <h1><span class="logo" role="img" aria-label="SQLAB"><span class="ls">S</span><span class="ls">Q</span><span class="ll">L</span><span class="lb">A</span><span class="lb">B</span></span></h1>
+      <p class="eqn"><bdi dir="ltr">SQL + <span class="lb">LAB</span></bdi> = מעבדת SQL</p>
+      <p class="sub">שיעורים <span dir="ltr" class="nw">1-6</span> על מצעד השירים. כותבים שאילתה אמיתית, לוחצים הרצה, והדף בודק לבד.</p>
       <p class="tot" id="tot"></p>
       <button class="btn tourb" id="tourb" type="button">סיור בעמוד</button>
     </div>
@@ -485,7 +495,7 @@ function prep(src){
   if(!stm.length)return{err:'אין כאן שאילתה להריץ. כתבו שאילתה שמתחילה ב-<code>SELECT</code>.'};
   let q=stm[stm.length-1];
   const bare=q.replace(/'(?:[^']|'')*'?/g,"''");
-  if(!/^SELECT\b/i.test(q))return{err:'בחדר הזה רק קוראים נתונים, ולכן השאילתה צריכה להתחיל ב-<code>SELECT</code>.'};
+  if(!/^SELECT\b/i.test(q))return{err:'במעבדה הזאת רק קוראים נתונים, ולכן השאילתה צריכה להתחיל ב-<code>SELECT</code>.'};
   if(/"/.test(bare))return{err:'טקסט עוטפים בגרש בודד, כמו <code>\'Pop\'</code>, ולא במירכאות כפולות.'};
   if(/\bLIMIT\b/i.test(bare))return{err:'ב-SQL Server אין <code>LIMIT</code>. כדי לקבל רק כמה שורות כותבים <code>TOP</code> מיד אחרי <code>SELECT</code>.'};
   if(/==/.test(bare))return{err:'שווה כותבים עם סימן אחד: <code>=</code>.'};
@@ -859,7 +869,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))||e.key==='F5'){e.preventDefault();doRun()}
 });
 const TOUR=[
- {t:null,h:'ברוכים הבאים לחדר החזרה! 👋',b:'כאן כותבים SQL אמיתי על מצעד השירים, ישר בדפדפן, והעמוד בודק לבד אם צדקתם. סיור קצר, פחות מדקה.'},
+ {t:null,h:'ברוכים הבאים ל-SQLAB! 👋',b:'השם מחבר שתי מילים: SQL ו-LAB, מעבדה. כאן כותבים SQL אמיתי על מצעד השירים, ישר בדפדפן, והעמוד בודק לבד אם צדקתם. סיור קצר, פחות מדקה.'},
  {t:'#tabs',h:'הלשוניות',b:'לכל שיעור יש לשונית משלו. ב"מיקס" יש שאלות מכל השיעורים, וב"מגרש משחקים" כותבים כל שאילתה שרוצים, בלי בדיקה.'},
  {t:'#eq',h:'ההתקדמות שלכם',b:'כאן רואים כמה שאלות פתרתם בכל שיעור. ההתקדמות נשמרת בדפדפן הזה.'},
  {t:'.steps',h:'השאלות של השיעור',b:'כל עיגול הוא שאלה. עיגול ירוק הוא שאלה שכבר פתרתם. אפשר לקפוץ לכל שאלה.'},
